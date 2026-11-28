@@ -1,0 +1,271 @@
+/* =========================================
+   CloudWeather — styles.css
+   ========================================= */
+
+/* ---------- 1. Design tokens (CSS variables) ---------- */
+:root {
+  --color-bg-top: #4a90e2;
+  --color-bg-bottom: #1e3c72;
+  --color-card: rgba(255, 255, 255, 0.95);
+  --color-text: #1f2937;
+  --color-text-muted: #6b7280;
+  --color-accent: #2563eb;
+  --color-accent-hover: #1d4ed8;
+  --color-error: #b91c1c;
+  --radius: 16px;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/* ---------- 2. Base / reset ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  font-family: var(--font);
+  color: var(--color-text);
+  background: linear-gradient(180deg, var(--color-bg-top), var(--color-bg-bottom));
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- 3. Header & footer ---------- */
+.site-header {
+  text-align: center;
+  padding: 2.5rem 1rem 1.5rem;
+  color: #fff;
+}
+
+.logo {
+  font-size: 2.25rem;
+  font-weight: 700;
+}
+
+.tagline {
+  opacity: 0.85;
+  margin-top: 0.25rem;
+}
+
+.site-footer {
+  text-align: center;
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 0.85rem;
+  padding: 1.5rem 1rem;
+  margin-top: auto;
+}
+
+/* ---------- 4. Layout container ---------- */
+.container {
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+/* ---------- 5. Search form ---------- */
+.search-form {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.search-form input {
+  flex: 1;
+  padding: 0.85rem 1rem;
+  font-size: 1rem;
+  border: none;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.search-form input:focus {
+  outline: 3px solid rgba(255, 255, 255, 0.6);
+}
+
+.search-form button {
+  padding: 0.85rem 1.5rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #fff;
+  background: var(--color-accent);
+  border: none;
+  border-radius: var(--radius);
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  transition: background 0.2s;
+}
+
+.search-form button:hover {
+  background: var(--color-accent-hover);
+}
+
+.search-form button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ---------- 6. Status messages ---------- */
+.status-message {
+  min-height: 1.5rem;
+  margin: 1rem 0;
+  text-align: center;
+  color: #fff;
+  font-weight: 500;
+}
+
+.status-message.error {
+  background: #fee2e2;
+  color: var(--color-error);
+  padding: 0.75rem;
+  border-radius: var(--radius);
+}
+
+/* ---------- 7. Cards ---------- */
+.card {
+  background: var(--color-card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1.75rem;
+}
+
+/* ---------- 8. Current weather ---------- */
+.current-main {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.location-name {
+  font-size: 1.6rem;
+}
+
+.weather-description {
+  color: var(--color-text-muted);
+  text-transform: capitalize;
+  margin-top: 0.25rem;
+}
+
+.weather-icon {
+  width: 100px;
+  height: 100px;
+}
+
+.current-temp {
+  font-size: 4rem;
+  font-weight: 300;
+  line-height: 1;
+  margin-top: 0.5rem;
+}
+
+.high-low {
+  color: var(--color-text-muted);
+  margin-top: 0.5rem;
+}
+
+.details-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid #e5e7eb;
+}
+
+.detail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.detail-label {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.detail-value {
+  font-size: 1.2rem;
+  font-weight: 600;
+  margin-top: 0.25rem;
+}
+
+/* ---------- 9. Forecast ---------- */
+.forecast-section {
+  margin-top: 1.5rem;
+}
+
+.section-title {
+  color: #fff;
+  font-size: 1.2rem;
+  margin-bottom: 0.75rem;
+}
+
+.forecast-container {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.75rem;
+}
+
+.forecast-day {
+  text-align: center;
+  padding: 1rem 0.5rem;
+}
+
+.forecast-day .day-name {
+  font-weight: 600;
+}
+
+.forecast-day img {
+  width: 56px;
+  height: 56px;
+}
+
+.forecast-day .temps {
+  font-size: 0.95rem;
+}
+
+.forecast-day .low {
+  color: var(--color-text-muted);
+  margin-left: 0.25rem;
+}
+
+/* ---------- 10. Responsive (phones) ---------- */
+@media (max-width: 600px) {
+  .search-form {
+    flex-direction: column;
+  }
+
+  .current-temp {
+    font-size: 3rem;
+  }
+
+  .forecast-container {
+    grid-template-columns: 1fr;
+  }
+
+  .forecast-day {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.5rem 1rem;
+  }
+}
