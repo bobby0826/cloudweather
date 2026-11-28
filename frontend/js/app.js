@@ -65,7 +65,9 @@ const SAMPLE_DATA = {
 const form              = document.getElementById("search-form");
 const cityInput         = document.getElementById("city-input");
 const searchButton      = document.getElementById("search-button");
+const loadingIndicator  = document.getElementById("loading");
 const statusMessage     = document.getElementById("status-message");
+const welcomeSection    = document.getElementById("welcome");
 const currentSection    = document.getElementById("current-weather");
 const highlightsSection = document.getElementById("highlights-section");
 const forecastSection   = document.getElementById("forecast-section");
@@ -137,6 +139,10 @@ function dayName(dateString) {
   return date.toLocaleDateString("en-US", { weekday: "short" });
 }
 
+function formatTime(date) {
+  return date.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+}
+
 /* ---------- Weather-based background theme ---------- */
 const ICON_THEMES = {
   "01": "clear",
@@ -203,6 +209,7 @@ function renderCurrent(data) {
   document.getElementById("weather-description").textContent = c.description;
   document.getElementById("current-temp").textContent = formatTemp(c.temperature);
   document.getElementById("high-low").textContent = `H: ${formatTemp(c.high)}  ·  L: ${formatTemp(c.low)}`;
+  document.getElementById("last-updated").textContent = `Updated ${formatTime(new Date())}`;
   document.getElementById("feels-like").textContent = formatTemp(c.feelsLike);
   document.getElementById("humidity").textContent = `${c.humidity}%`;
   document.getElementById("wind-speed").textContent = `${Math.round(c.windSpeed)} mph`;
@@ -280,10 +287,11 @@ function hideResults() {
 function setLoading(isLoading) {
   searchButton.disabled = isLoading;
   searchButton.textContent = isLoading ? "Searching…" : "Search";
+  loadingIndicator.hidden = !isLoading;
   if (isLoading) {
+    welcomeSection.hidden = true;
     hideResults(); // re-showing them later replays the fade-in animation
-    statusMessage.classList.remove("error");
-    statusMessage.textContent = "Loading weather…";
+    clearStatus();
   }
 }
 
@@ -312,7 +320,6 @@ async function handleSearch(event) {
   setLoading(true);
   try {
     const data = await getWeather(result.city);
-    clearStatus();
     applyTheme(data.current.icon);
     renderCurrent(data);
     renderHighlights(data);
@@ -325,3 +332,11 @@ async function handleSearch(event) {
 }
 
 form.addEventListener("submit", handleSearch);
+
+/* ---------- Suggestion buttons on the welcome card ---------- */
+document.querySelectorAll(".suggestion").forEach((button) => {
+  button.addEventListener("click", () => {
+    cityInput.value = button.dataset.city;
+    form.requestSubmit(); // runs the same validation + search as typing it in
+  });
+});

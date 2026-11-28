@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>CloudWeather</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☁️</text></svg>">
   <link rel="stylesheet" href="css/styles.css">
   <script src="js/app.js" defer></script>
 </head>
@@ -28,8 +29,26 @@
       <button type="submit" id="search-button">Search</button>
     </form>
 
-    <!-- Status messages: loading and errors -->
-    <p id="status-message" class="status-message" role="status" aria-live="polite"></p>
+    <!-- Loading indicator -->
+    <div id="loading" class="loading" role="status" hidden>
+      <span class="spinner" aria-hidden="true"></span>
+      <span>Loading weather…</span>
+    </div>
+
+    <!-- Error messages -->
+    <p id="status-message" class="status-message" role="alert" aria-live="polite"></p>
+
+    <!-- Welcome card (shown before the first search) -->
+    <section id="welcome" class="card welcome">
+      <p class="welcome-emoji" aria-hidden="true">🌤️</p>
+      <h2 class="welcome-title">Search for any city to get started</h2>
+      <p class="welcome-text">Or try one of these:</p>
+      <div class="suggestions">
+        <button type="button" class="suggestion" data-city="London">🇬🇧 London</button>
+        <button type="button" class="suggestion" data-city="Tokyo">🇯🇵 Tokyo</button>
+        <button type="button" class="suggestion" data-city="New York">🇺🇸 New York</button>
+      </div>
+    </section>
 
     <!-- Current weather -->
     <section id="current-weather" class="card current-weather" hidden>
@@ -43,6 +62,7 @@
 
       <p id="current-temp" class="current-temp"></p>
       <p id="high-low" class="high-low"></p>
+      <p id="last-updated" class="last-updated"></p>
 
       <div class="details-grid">
         <div class="detail">

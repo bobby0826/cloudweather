@@ -392,3 +392,88 @@ body.theme-night  { --color-bg-top: #232b5c; --color-bg-bottom: #0b1026; }
   .highlight:hover,
   .forecast-day:hover { transform: none; }
 }
+/* ---------- 18. Welcome card ---------- */
+.welcome {
+  text-align: center;
+  margin-top: 2.5rem;
+}
+
+.welcome-emoji {
+  font-size: 3.5rem;
+  line-height: 1;
+}
+
+.welcome-title {
+  font-size: 1.35rem;
+  margin-top: 0.75rem;
+}
+
+.welcome-text {
+  color: var(--color-text-muted);
+  margin-top: 0.5rem;
+}
+
+.suggestions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.suggestion {
+  padding: 0.5rem 1rem;
+  font-size: 0.95rem;
+  font-family: inherit;
+  color: var(--color-accent);
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.suggestion:hover {
+  background: #dbeafe;
+  transform: translateY(-2px);
+}
+
+/* ---------- 19. Loading spinner ---------- */
+.loading {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 1rem 0;
+  color: #fff;
+  font-weight: 500;
+}
+
+.spinner {
+  width: 20px;
+  height: 20px;
+  border: 3px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ---------- 20. Last updated ---------- */
+.last-updated {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+  margin-top: 0.35rem;
+}
+
+/* Status message takes no space when empty */
+.status-message:empty {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner { animation-duration: 2s; }
+}
