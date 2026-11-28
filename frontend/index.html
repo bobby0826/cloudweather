@@ -31,7 +31,7 @@
     <!-- Status messages: loading and errors -->
     <p id="status-message" class="status-message" role="status" aria-live="polite"></p>
 
-    <!-- Current weather (hidden until there is data) -->
+    <!-- Current weather -->
     <section id="current-weather" class="card current-weather" hidden>
       <div class="current-main">
         <div>
@@ -46,23 +46,52 @@
 
       <div class="details-grid">
         <div class="detail">
-          <span class="detail-label">Feels like</span>
+          <span class="detail-label"><span class="label-emoji" aria-hidden="true">🌡️</span>Feels like</span>
           <span id="feels-like" class="detail-value"></span>
         </div>
         <div class="detail">
-          <span class="detail-label">Humidity</span>
+          <span class="detail-label"><span class="label-emoji" aria-hidden="true">💧</span>Humidity</span>
           <span id="humidity" class="detail-value"></span>
         </div>
         <div class="detail">
-          <span class="detail-label">Wind</span>
+          <span class="detail-label"><span class="label-emoji" aria-hidden="true">💨</span>Wind</span>
           <span id="wind-speed" class="detail-value"></span>
         </div>
       </div>
     </section>
 
-    <!-- 5-day forecast (hidden until there is data) -->
+    <!-- Today's highlights -->
+    <section id="highlights-section" class="highlights-section" hidden>
+      <h2 class="section-title"><span aria-hidden="true">✨ </span>Today's highlights</h2>
+      <div class="highlights-grid">
+        <div class="card highlight">
+          <span class="highlight-label"><span class="label-emoji" aria-hidden="true">☀️</span>UV index</span>
+          <span id="uv-value" class="highlight-value"></span>
+          <span id="uv-note" class="highlight-note"></span>
+          <div class="meter" aria-hidden="true"><div id="uv-meter" class="meter-fill"></div></div>
+        </div>
+        <div class="card highlight">
+          <span class="highlight-label"><span class="label-emoji" aria-hidden="true">🍃</span>Air quality</span>
+          <span id="aqi-value" class="highlight-value"></span>
+          <span id="aqi-note" class="highlight-note"></span>
+          <div class="meter" aria-hidden="true"><div id="aqi-meter" class="meter-fill"></div></div>
+        </div>
+        <div class="card highlight">
+          <span class="highlight-label"><span class="label-emoji" aria-hidden="true">👁️</span>Visibility</span>
+          <span id="visibility-value" class="highlight-value"></span>
+          <span id="visibility-note" class="highlight-note"></span>
+        </div>
+        <div class="card highlight">
+          <span class="highlight-label"><span class="label-emoji" aria-hidden="true">⏲️</span>Pressure</span>
+          <span id="pressure-value" class="highlight-value"></span>
+          <span id="pressure-note" class="highlight-note"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7-day forecast -->
     <section id="forecast-section" class="forecast-section" hidden>
-      <h2 class="section-title">5-day forecast</h2>
+      <h2 class="section-title"><span aria-hidden="true">📅 </span>7-day forecast</h2>
       <div id="forecast-container" class="forecast-container"></div>
     </section>
   </main>

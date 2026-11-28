@@ -2,7 +2,7 @@
    CloudWeather — styles.css
    ========================================= */
 
-/* ---------- 1. Design tokens (CSS variables) ---------- */
+/* ---------- 1. Design tokens ---------- */
 :root {
   --color-bg-top: #4a90e2;
   --color-bg-bottom: #1e3c72;
@@ -12,6 +12,10 @@
   --color-accent: #2563eb;
   --color-accent-hover: #1d4ed8;
   --color-error: #b91c1c;
+  --color-good: #15803d;
+  --color-moderate: #b45309;
+  --color-poor: #c2410c;
+  --color-bad: #b91c1c;
   --radius: 16px;
   --shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
   --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -76,7 +80,7 @@ body {
 /* ---------- 4. Layout container ---------- */
 .container {
   width: 100%;
-  max-width: 760px;
+  max-width: 880px;
   margin: 0 auto;
   padding: 0 1rem;
 }
@@ -146,6 +150,12 @@ body {
   padding: 1.75rem;
 }
 
+.section-title {
+  color: #fff;
+  font-size: 1.2rem;
+  margin-bottom: 0.75rem;
+}
+
 /* ---------- 8. Current weather ---------- */
 .current-main {
   display: flex;
@@ -195,7 +205,8 @@ body {
   align-items: center;
 }
 
-.detail-label {
+.detail-label,
+.highlight-label {
   font-size: 0.8rem;
   color: var(--color-text-muted);
   text-transform: uppercase;
@@ -208,26 +219,59 @@ body {
   margin-top: 0.25rem;
 }
 
-/* ---------- 9. Forecast ---------- */
+/* ---------- 9. Highlights ---------- */
+.highlights-section {
+  margin-top: 1.5rem;
+}
+
+.highlights-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.75rem;
+}
+
+.highlight {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 1.25rem 0.75rem;
+}
+
+.highlight-value {
+  font-size: 1.75rem;
+  font-weight: 600;
+  margin: 0.35rem 0;
+}
+
+.highlight-note {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.level-good     { color: var(--color-good); }
+.level-moderate { color: var(--color-moderate); }
+.level-poor     { color: var(--color-poor); }
+.level-bad      { color: var(--color-bad); }
+
+/* ---------- 10. Forecast ---------- */
 .forecast-section {
   margin-top: 1.5rem;
 }
 
-.section-title {
-  color: #fff;
-  font-size: 1.2rem;
-  margin-bottom: 0.75rem;
-}
-
 .forecast-container {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 0.75rem;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.6rem;
 }
 
 .forecast-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   text-align: center;
-  padding: 1rem 0.5rem;
+  padding: 1rem 0.25rem;
 }
 
 .forecast-day .day-name {
@@ -235,8 +279,8 @@ body {
 }
 
 .forecast-day img {
-  width: 56px;
-  height: 56px;
+  width: 48px;
+  height: 48px;
 }
 
 .forecast-day .temps {
@@ -245,10 +289,27 @@ body {
 
 .forecast-day .low {
   color: var(--color-text-muted);
-  margin-left: 0.25rem;
+  margin-left: 0.35rem;
 }
 
-/* ---------- 10. Responsive (phones) ---------- */
+/* ---------- 11. Responsive: tablets & small laptops ---------- */
+@media (max-width: 760px) {
+  .highlights-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .forecast-container {
+    grid-template-columns: 1fr;
+  }
+
+  .forecast-day {
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 0.5rem 1rem;
+  }
+}
+
+/* ---------- 12. Responsive: phones ---------- */
 @media (max-width: 600px) {
   .search-form {
     flex-direction: column;
@@ -257,15 +318,77 @@ body {
   .current-temp {
     font-size: 3rem;
   }
+}
 
-  .forecast-container {
-    grid-template-columns: 1fr;
-  }
+/* ---------- 13. Weather-based background themes ---------- */
+body.theme-clear  { --color-bg-top: #4facfe; --color-bg-bottom: #1e6fd9; }
+body.theme-clouds { --color-bg-top: #8e9eab; --color-bg-bottom: #4b5d73; }
+body.theme-rain   { --color-bg-top: #5b7290; --color-bg-bottom: #1f2d3d; }
+body.theme-storm  { --color-bg-top: #3a3d5c; --color-bg-bottom: #141526; }
+body.theme-snow   { --color-bg-top: #7f9cc7; --color-bg-bottom: #3f5a8a; }
+body.theme-mist   { --color-bg-top: #9aa5b1; --color-bg-bottom: #5a6672; }
+body.theme-night  { --color-bg-top: #232b5c; --color-bg-bottom: #0b1026; }
 
-  .forecast-day {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0.5rem 1rem;
-  }
+/* ---------- 14. Emoji labels ---------- */
+.label-emoji {
+  font-size: 1rem;
+  margin-right: 0.3rem;
+}
+
+/* ---------- 15. Meter bars ---------- */
+.meter {
+  width: 80%;
+  height: 6px;
+  margin-top: 0.6rem;
+  background: #e5e7eb;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.meter-fill {
+  height: 100%;
+  width: 0;
+  border-radius: inherit;
+  background: var(--color-text-muted);
+  transition: width 0.6s ease;
+}
+
+.meter-fill.level-good     { background: var(--color-good); }
+.meter-fill.level-moderate { background: var(--color-moderate); }
+.meter-fill.level-poor     { background: var(--color-poor); }
+.meter-fill.level-bad      { background: var(--color-bad); }
+
+/* ---------- 16. "Today" forecast card ---------- */
+.forecast-day.today {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
+
+/* ---------- 17. Motion: fade-in and hover lift ---------- */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.card {
+  animation: fadeUp 0.4s ease both;
+}
+
+.highlight,
+.forecast-day {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.highlight:hover,
+.forecast-day:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.22);
+}
+
+/* Respect users who turn off animations in their OS settings */
+@media (prefers-reduced-motion: reduce) {
+  .card { animation: none; }
+  .meter-fill { transition: none; }
+  .highlight:hover,
+  .forecast-day:hover { transform: none; }
 }
