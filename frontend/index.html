@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CloudWeather</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <h1 class="logo">☁️ CloudWeather</h1>
+    <p class="tagline">Real-time weather for any city in the world</p>
+  </header>
+
+  <main class="container">
+    <!-- Search -->
+    <form id="search-form" class="search-form" autocomplete="off">
+      <label for="city-input" class="visually-hidden">City name</label>
+      <input
+        type="text"
+        id="city-input"
+        name="city"
+        placeholder="Search for a city (e.g., London)"
+        maxlength="85"
+        required
+      >
+      <button type="submit" id="search-button">Search</button>
+    </form>
+
+    <!-- Status messages: loading and errors -->
+    <p id="status-message" class="status-message" role="status" aria-live="polite"></p>
+
+    <!-- Current weather (hidden until there is data) -->
+    <section id="current-weather" class="card current-weather" hidden>
+      <div class="current-main">
+        <div>
+          <h2 id="location-name" class="location-name"></h2>
+          <p id="weather-description" class="weather-description"></p>
+        </div>
+        <img id="weather-icon" class="weather-icon" src="" alt="">
+      </div>
+
+      <p id="current-temp" class="current-temp"></p>
+      <p id="high-low" class="high-low"></p>
+
+      <div class="details-grid">
+        <div class="detail">
+          <span class="detail-label">Feels like</span>
+          <span id="feels-like" class="detail-value"></span>
+        </div>
+        <div class="detail">
+          <span class="detail-label">Humidity</span>
+          <span id="humidity" class="detail-value"></span>
+        </div>
+        <div class="detail">
+          <span class="detail-label">Wind</span>
+          <span id="wind-speed" class="detail-value"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5-day forecast (hidden until there is data) -->
+    <section id="forecast-section" class="forecast-section" hidden>
+      <h2 class="section-title">5-day forecast</h2>
+      <div id="forecast-container" class="forecast-container"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Built on AWS · S3 · CloudFront · ALB · ECS Fargate</p>
+  </footer>
+</body>
+</html>
