@@ -1,0 +1,22 @@
+# --- Build output ---
+backend/target/
+*.class
+
+# --- IDE / OS clutter ---
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+
+# --- Secrets: never commit these ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+application-local.properties
+application-local.yml
+.aws/
+
+# --- Logs ---
+*.log
