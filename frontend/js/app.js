@@ -4,12 +4,12 @@
    CloudWeather — app.js
    ========================================= */
 
-// Phase 2: use sample data. In Phase 4 we switch this to false
-// and the app calls our real Spring Boot API instead.
-const USE_SAMPLE_DATA = true;
+// false = call our real Spring Boot API. Set to true to use built-in sample data
+// (handy as a backup during a demo if the weather providers are down).
+const USE_SAMPLE_DATA = false;
 const API_BASE_URL = "/api/weather";
 
-/* ---------- Sample data (same shape as our future API) ---------- */
+/* ---------- Sample data (same shape as our API) ---------- */
 const SAMPLE_DATA = {
   "london": {
     city: "London", country: "GB", units: "imperial",
@@ -74,8 +74,9 @@ const forecastSection   = document.getElementById("forecast-section");
 const forecastContainer = document.getElementById("forecast-container");
 
 /* ---------- Input validation ---------- */
-// Letters from any language (\p{L}), spaces, apostrophes, periods, commas, hyphens.
-const CITY_PATTERN = /^[\p{L}\s'.,-]+$/u;
+// Letters from any language (\p{L}), regular spaces, apostrophes, periods, commas, hyphens.
+// Same rule as the backend (no tabs or newlines).
+const CITY_PATTERN = /^[\p{L} '.,-]+$/u;
 
 function validateCity(rawInput) {
   const city = rawInput.trim();
@@ -96,8 +97,35 @@ async function getWeather(city) {
   if (USE_SAMPLE_DATA) {
     return getSampleWeather(city);
   }
-  // Phase 4: real API call goes here.
-  throw new Error("Real API not connected yet.");
+
+  // encodeURIComponent makes any city name safe to put in a URL (spaces, accents, etc.)
+  const url = `${API_BASE_URL}?city=${encodeURIComponent(city)}`;
+
+  let response;
+  try {
+    response = await fetch(url, {
+      headers: { Accept: "application/json" },
+      signal: AbortSignal.timeout(10000) // give up after 10 seconds
+    });
+  } catch (error) {
+    if (error.name === "TimeoutError") {
+      throw new Error("The weather service is taking too long. Please try again.");
+    }
+    throw new Error("Can't reach the weather service. Check your connection and try again.");
+  }
+
+  let body = null;
+  try {
+    body = await response.json();
+  } catch {
+    // Response wasn't JSON (rare); handled below.
+  }
+
+  if (!response.ok) {
+    // Our backend always sends {"status":..., "error":..., "message":"..."} on errors.
+    throw new Error(body?.message || `Something went wrong (HTTP ${response.status}).`);
+  }
+  return body;
 }
 
 function getSampleWeather(city) {
@@ -230,10 +258,17 @@ function renderHighlights(data) {
   setMeter("uv-meter", (c.uvIndex / 11) * 100, uv.level);
 
   const aqi = data.airQuality;
-  const aqiLvl = aqiLevel(aqi.index);
-  document.getElementById("aqi-value").textContent = aqi.index;
-  setNote(document.getElementById("aqi-note"), `${aqi.label} (1–5 scale)`, aqiLvl);
-  setMeter("aqi-meter", (aqi.index / 5) * 100, aqiLvl);
+  if (aqi.index >= 1 && aqi.index <= 5) {
+    const aqiLvl = aqiLevel(aqi.index);
+    document.getElementById("aqi-value").textContent = aqi.index;
+    setNote(document.getElementById("aqi-note"), `${aqi.label} (1–5 scale)`, aqiLvl);
+    setMeter("aqi-meter", (aqi.index / 5) * 100, aqiLvl);
+  } else {
+    // Backend sends index 0 when the air quality provider failed (graceful degradation)
+    document.getElementById("aqi-value").textContent = "–";
+    setNote(document.getElementById("aqi-note"), "Unavailable", null);
+    setMeter("aqi-meter", 0, "good");
+  }
 
   const vis = visibilityLevel(c.visibility);
   document.getElementById("visibility-value").textContent = `${c.visibility.toFixed(1)} mi`;

@@ -477,3 +477,12 @@ body.theme-night  { --color-bg-top: #232b5c; --color-bg-bottom: #0b1026; }
 @media (prefers-reduced-motion: reduce) {
   .spinner { animation-duration: 2s; }
 }
+/* ---------- 21. Attribution ---------- */
+.attribution {
+  margin-top: 0.35rem;
+}
+
+.attribution a {
+  color: #fff;
+  text-decoration: underline;
+}
