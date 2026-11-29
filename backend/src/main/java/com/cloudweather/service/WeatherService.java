@@ -17,6 +17,8 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.ExecutorService;
@@ -32,16 +34,26 @@ public class WeatherService implements AutoCloseable {
 
     private final OpenWeatherClient openWeather;
     private final OpenMeteoClient openMeteo;
+    private final WeatherCache cache; // NEW
 
     // Java 21 virtual threads: lightweight threads, ideal for waiting on network calls.
     private final ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor();
 
-    public WeatherService(OpenWeatherClient openWeather, OpenMeteoClient openMeteo) {
+    public WeatherService(OpenWeatherClient openWeather, OpenMeteoClient openMeteo, WeatherCache cache) {
         this.openWeather = openWeather;
         this.openMeteo = openMeteo;
+        this.cache = cache; // NEW
     }
 
     public WeatherResponse getWeather(String city) {
+        // NEW: check the cache first. "London", "london", and "LONDON" share one entry.
+        String cacheKey = city.toLowerCase(Locale.ROOT);
+        Optional<WeatherResponse> cached = cache.get(cacheKey);
+        if (cached.isPresent()) {
+            log.info("Cache hit for {}", cached.get().city());
+            return cached.get();
+        }
+
         long start = System.nanoTime();
 
         // Step 1: city name -> coordinates (must happen first; everything else needs lat/lon)
@@ -75,8 +87,10 @@ public class WeatherService implements AutoCloseable {
                 toAirQuality(aqi),
                 toForecast(daily));
 
+        cache.put(cacheKey, response); // NEW: only successful responses are cached
+
         long elapsedMs = (System.nanoTime() - start) / 1_000_000;
-        log.info("Weather lookup for {}, {} completed in {} ms", loc.name(), loc.country(), elapsedMs);
+        log.info("Weather lookup for {}, {} completed in {} ms (cache miss)", loc.name(), loc.country(), elapsedMs);
         return response;
     }
 
