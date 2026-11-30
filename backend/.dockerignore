@@ -1,0 +1,12 @@
+# Keep the build context small and free of anything sensitive.
+target/
+.git
+.gitignore
+.idea/
+.vscode/
+*.iml
+.env
+.env.*
+*.log
+Dockerfile
+.dockerignore
