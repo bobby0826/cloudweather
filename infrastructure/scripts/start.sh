@@ -66,6 +66,9 @@ fi
 echo "  Waiting for the service to become stable (2–5 minutes)..."
 aws ecs wait services-stable --cluster "$CLUSTER" --services "$SERVICE"
 echo "  ✅ Service stable"
+echo "  Waiting for the load balancer to report all targets healthy..."
+aws elbv2 wait target-in-service --target-group-arn "$TG"
+echo "  ✅ All targets healthy"
 
 echo
 echo "Targets behind the load balancer:"
