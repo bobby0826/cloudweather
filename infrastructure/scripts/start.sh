@@ -69,6 +69,10 @@ echo "  ✅ Service stable"
 echo "  Waiting for the load balancer to report all targets healthy..."
 aws elbv2 wait target-in-service --target-group-arn "$TG"
 echo "  ✅ All targets healthy"
+aws cloudwatch enable-alarm-actions --alarm-names $ALARMS 2>/dev/null || true
+echo "  🔔 Alarms enabled"
+aws cloudwatch enable-alarm-actions --alarm-names $ALARMS 2>/dev/null || true
+echo "  🔔 Alarms enabled"
 
 echo
 echo "Targets behind the load balancer:"

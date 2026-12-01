@@ -40,3 +40,5 @@ service_status() {
   [ -z "$s" ] && s="None"
   echo "$s"
 }
+ALARMS="cloudweather-unhealthy-targets cloudweather-no-healthy-targets cloudweather-5xx-errors"
+ALARMS="cloudweather-unhealthy-targets cloudweather-no-healthy-targets cloudweather-5xx-errors"
