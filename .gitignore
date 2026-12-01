@@ -19,4 +19,4 @@ application-local.yml
 .aws/
 
 # --- Logs ---
-*.log
+*.loginfrastructure/.cloudfront-ids
