@@ -20,3 +20,5 @@ application-local.yml
 
 # --- Logs ---
 *.loginfrastructure/.cloudfront-ids
+
+infrastructure/.cloudfront-ids
