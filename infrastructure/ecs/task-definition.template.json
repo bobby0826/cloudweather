@@ -12,7 +12,7 @@
   "containerDefinitions": [
     {
       "name": "cloudweather-backend",
-      "image": "ACCOUNT_ID_PLACEHOLDER.dkr.ecr.us-east-2.amazonaws.com/cloudweather-backend:1.0.0",
+      "image": "ACCOUNT_ID_PLACEHOLDER.dkr.ecr.us-east-2.amazonaws.com/cloudweather-backend:IMAGE_TAG_PLACEHOLDER",
       "essential": true,
       "portMappings": [
         { "name": "http", "containerPort": 8080, "protocol": "tcp" }
