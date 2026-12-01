@@ -1,0 +1,37 @@
+{
+  "family": "cloudweather-backend",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "256",
+  "memory": "512",
+  "runtimePlatform": {
+    "cpuArchitecture": "X86_64",
+    "operatingSystemFamily": "LINUX"
+  },
+  "executionRoleArn": "arn:aws:iam::ACCOUNT_ID_PLACEHOLDER:role/cloudweather-task-execution-role",
+  "containerDefinitions": [
+    {
+      "name": "cloudweather-backend",
+      "image": "ACCOUNT_ID_PLACEHOLDER.dkr.ecr.us-east-2.amazonaws.com/cloudweather-backend:1.0.0",
+      "essential": true,
+      "portMappings": [
+        { "name": "http", "containerPort": 8080, "protocol": "tcp" }
+      ],
+      "secrets": [
+        { "name": "OPENWEATHER_API_KEY", "valueFrom": "SECRET_ARN_PLACEHOLDER" }
+      ],
+      "environment": [
+        { "name": "RATELIMIT_TRUSTEDPROXYCOUNT", "value": "2" }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/cloudweather-backend",
+          "awslogs-region": "us-east-2",
+          "awslogs-stream-prefix": "ecs"
+        }
+      },
+      "stopTimeout": 30
+    }
+  ]
+}
