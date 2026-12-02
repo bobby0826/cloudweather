@@ -1,19 +1,12 @@
 #!/usr/bin/env bash
-# FULL TEARDOWN of hourly-billed parts: deletes the ECS service and the ALB.
-# Refuses to delete the ALB while a CloudFront VPC origin still points at it (use pause.sh instead).
+# FULL STOP ($0/hour): mutes alarms, deletes the ECS service and the ALB.
+# Keeps all free resources (VPC, SGs, cluster, task definition, target group, ECR, secret, S3, CloudFront).
+# The next start.sh recreates the ALB and reconnects CloudFront automatically (~20–25 min).
 source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 require_login
 
-ALB=$(alb_arn)
-if [ "$ALB" != "None" ]; then
-  LINKED=$(aws cloudfront list-vpc-origins --query "VpcOriginList.Items[?Arn=='$ALB'].Id" --output text 2>/dev/null || true)
-  if [ -n "$LINKED" ] && [ "$LINKED" != "None" ]; then
-    echo "⛔ CloudFront VPC origin ($LINKED) still uses this ALB."
-    echo "   Use ./infrastructure/scripts/pause.sh for day-to-day stopping."
-    echo "   Full teardown of CloudFront happens in Phase 10 cleanup."
-    exit 1
-  fi
-fi
+aws cloudwatch disable-alarm-actions --alarm-names $ALARMS 2>/dev/null || true
+echo "🔕 Alarms muted"
 
 echo "▶ 1/2 ECS service"
 STATUS=$(service_status)
@@ -27,6 +20,7 @@ else
 fi
 
 echo "▶ 2/2 Load balancer"
+ALB=$(alb_arn)
 if [ "$ALB" != "None" ]; then
   aws elbv2 delete-load-balancer --load-balancer-arn "$ALB"
   aws elbv2 wait load-balancers-deleted --load-balancer-arns "$ALB"

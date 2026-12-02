@@ -14,7 +14,11 @@ printf "  Load balancers    : %s\n" "$ALBS"
 printf "  NAT gateways      : %s\n" "$NATS"
 printf "  Elastic IPs       : %s\n" "$EIPS"
 if [ "$TASKS" = "0" ] && [ "$ALBS" = "0" ] && [ "$NATS" = "0" ] && [ "$EIPS" = "0" ]; then
-  echo "✅ Nothing is billing by the hour."
+  echo "✅ Fully stopped. Nothing is billing by the hour."
+elif [ "$TASKS" = "0" ] && [ "$ALBS" = "1" ] && [ "$NATS" = "0" ] && [ "$EIPS" = "0" ]; then
+  echo "⏸  Paused: only the idle load balancer is billing (~\$0.55/day)."
+  echo "   Resume: start.sh (~3 min)   |   \$0/day: stop.sh"
 else
-  echo "💲 Something is running and using credits. Run ./infrastructure/scripts/stop.sh if you're done."
+  echo "💲 Backend is running and using credits."
+  echo "   When done: pause.sh (fast resume) or stop.sh (\$0/day)"
 fi

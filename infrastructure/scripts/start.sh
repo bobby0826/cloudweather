@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
-# Brings the backend online: internal ALB + listener rule + ECS service (2 tasks across 2 AZs).
-# 💲 Starts hourly billing (~$0.06/hour). Run stop.sh when finished.
+# Brings the backend online: internal ALB + listener rule + ECS service (2 tasks across 2 AZs),
+# then points monitoring and CloudFront at the current ALB.
+# 💲 Starts hourly billing (~$0.06/hour). When done: pause.sh (fast resume) or stop.sh ($0/day).
 source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 require_login
+SCRIPTS="$(dirname "${BASH_SOURCE[0]}")"
 
 VPC_ID=$(vpc_id);                                     require_value "VPC" "$VPC_ID"
 PRIV_A=$(subnet_id "cloudweather-subnet-private1-*"); require_value "private subnet A" "$PRIV_A"
@@ -13,7 +15,7 @@ ALB_SG=$(sg_id cloudweather-alb-sg);                  require_value "ALB securit
 ECS_SG=$(sg_id cloudweather-ecs-sg);                  require_value "ECS security group" "$ECS_SG"
 TG=$(tg_arn);                                         require_value "target group" "$TG"
 
-echo "▶ 1/3 Load balancer"
+echo "▶ 1/5 Load balancer"
 ALB=$(alb_arn)
 if [ "$ALB" = "None" ]; then
   echo "  Creating internal ALB (💲 billing starts)..."
@@ -28,7 +30,7 @@ fi
 aws elbv2 wait load-balancer-available --load-balancer-arns "$ALB"
 echo "  ✅ ALB active"
 
-echo "▶ 2/3 Listener and /api/* rule"
+echo "▶ 2/5 Listener and /api/* rule"
 LISTENER=$(aws elbv2 describe-listeners --load-balancer-arn "$ALB" --query "Listeners[0].ListenerArn" --output text)
 if [ "$LISTENER" = "None" ]; then
   LISTENER=$(aws elbv2 create-listener --load-balancer-arn "$ALB" --protocol HTTP --port 80 \
@@ -42,7 +44,7 @@ else
   echo "  Already exists."
 fi
 
-echo "▶ 3/3 ECS service ($DESIRED_COUNT tasks)"
+echo "▶ 3/5 ECS service ($DESIRED_COUNT tasks)"
 STATUS=$(service_status)
 if [ "$STATUS" = "DRAINING" ]; then
   echo "  Previous service still shutting down; waiting..."
@@ -62,21 +64,23 @@ else
     --deployment-configuration "maximumPercent=200,minimumHealthyPercent=100,deploymentCircuitBreaker={enable=true,rollback=true}" \
     --enable-ecs-managed-tags --propagate-tags SERVICE >/dev/null
 fi
-
 echo "  Waiting for the service to become stable (2–5 minutes)..."
 aws ecs wait services-stable --cluster "$CLUSTER" --services "$SERVICE"
-echo "  ✅ Service stable"
 echo "  Waiting for the load balancer to report all targets healthy..."
 aws elbv2 wait target-in-service --target-group-arn "$TG"
 echo "  ✅ All targets healthy"
-aws cloudwatch enable-alarm-actions --alarm-names $ALARMS 2>/dev/null || true
-echo "  🔔 Alarms enabled"
+
+echo "▶ 4/5 Monitoring"
+"$SCRIPTS/setup-monitoring.sh"
 aws cloudwatch enable-alarm-actions --alarm-names $ALARMS 2>/dev/null || true
 echo "  🔔 Alarms enabled"
 
+echo "▶ 5/5 CloudFront"
+"$SCRIPTS/reconnect.sh"
+
 echo
-echo "Targets behind the load balancer:"
 aws elbv2 describe-target-health --target-group-arn "$TG" \
   --query "TargetHealthDescriptions[].{IP:Target.Id, AZ:Target.AvailabilityZone, State:TargetHealth.State}" --output table
-echo
-echo "💲 Backend is ONLINE and using credits (~\$0.06/hour). Run ./infrastructure/scripts/stop.sh when done."
+IDS="$REPO_ROOT/infrastructure/.cloudfront-ids"
+[ -f "$IDS" ] && source "$IDS" && echo "🌐 Live at: https://$CF_DOMAIN"
+echo "💲 Backend is ONLINE (~\$0.06/hour). When done: pause.sh (fast resume) or stop.sh (\$0/day)."
